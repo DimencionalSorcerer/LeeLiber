@@ -15,11 +15,14 @@ jobs:
 
       - name: Descomprimir proyecto completo
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
-          if [ -n "$ZIP_FILE" ]; then
-            echo "Descomprimiendo $ZIP_FILE..."
-            unzip -o "$ZIP_FILE"
-          fi
+          for z in *.zip; do
+            if [ -f "$z" ] && unzip -tq "$z" >/dev/null 2>&1; then
+              echo "Descomprimiendo archivo válido: $z"
+              unzip -o "$z"
+              break
+            fi
+          done
+
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
