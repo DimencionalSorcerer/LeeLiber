@@ -13,15 +13,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Crear llave y convertir a Base64
+      - name: Generar llave y mostrar texto
         run: |
           keytool -genkey -v -keystore leeliber.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Leeliber,O=LeeliberApp,C=DO"
-          base64 -w 0 leeliber.keystore > keystore_base64.txt
-
-      - name: Subir llave y texto Base64
-        uses: actions/upload-artifact@v4
-        with:
-          name: Llave-Firma-Leeliber
-          path: |
-            leeliber.keystore
-            keystore_base64.txt
+          echo "COPIA LA LINEA DE ABAJO:"
+          base64 -w 0 leeliber.keystore
+          echo ""
