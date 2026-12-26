@@ -59,23 +59,25 @@ jobs:
             npx capacitor-assets generate --android --iconBackgroundColor '#111638'
           fi
 
-      - name: Sincronizar y compilar APK firmado
+      - name: Sincronizar, compilar y firmar APK Release
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           npx cap sync android
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
-          mkdir -p ~/.android
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
-          fi
+          
+          echo "$KEYSTORE_B64" | base64 -d > leeliber.keystore
+          
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+          
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/app-release-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks ../leeliber.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out app/build/outputs/apk/release/Leeliber-v1.0-release.apk app/build/outputs/apk/release/app-release-aligned.apk
 
-
-      - name: Subir APK listo para descargar
+      - name: Subir APK Release listo para Komi Store
         uses: actions/upload-artifact@v4
         with:
-          name: Leeliber-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Leeliber-Release-APK
+          path: android/app/build/outputs/apk/release/Leeliber-v1.0-release.apk
