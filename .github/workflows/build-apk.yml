@@ -15,7 +15,11 @@ jobs:
 
       - name: Descomprimir proyecto completo
         run: |
-          unzip -o app.zip
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Descomprimiendo $ZIP_FILE..."
+            unzip -o "$ZIP_FILE"
+          fi
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
