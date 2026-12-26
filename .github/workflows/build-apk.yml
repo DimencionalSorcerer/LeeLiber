@@ -66,7 +66,8 @@ jobs:
           npx cap sync android
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
           
-          echo "$KEYSTORE_B64" | base64 -d > leeliber.keystore
+          CLEAN_B64=$(echo "$KEYSTORE_B64" | tr -d ' \n\r' | sed 's/.*\(MII[A-Za-z0-9+/=]*\).*/\1/')
+          echo "$CLEAN_B64" | base64 -d > leeliber.keystore
           
           cd android
           chmod +x gradlew
