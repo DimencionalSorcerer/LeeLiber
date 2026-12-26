@@ -13,9 +13,13 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Generar llave y mostrar texto
+      - name: Crear llave y guardar archivo
         run: |
           keytool -genkey -v -keystore leeliber.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Leeliber,O=LeeliberApp,C=DO"
-          echo "COPIA LA LINEA DE ABAJO:"
-          base64 -w 0 leeliber.keystore
-          echo ""
+          base64 -w 0 leeliber.keystore > keystore_base64.txt
+
+      - name: Subir archivo de llave
+        uses: actions/upload-artifact@v4
+        with:
+          name: Llave-Leeliber-Limpia
+          path: keystore_base64.txt
